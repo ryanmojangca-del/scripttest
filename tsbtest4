@@ -191,7 +191,9 @@ local Lighting = game:GetService("Lighting")
 local HttpService = game:GetService("HttpService")
 local player = game.Players.LocalPlayer
 local Players = game:GetService("Players")
+do
 local Stats = game:GetService("Stats")
+end
 local VirtualInputManager = game:GetService("VirtualInputManager")
 -- Restore locally hidden map objects before a new execution replaces the old one.
 if type(_G.KAMUI_FPSTreeCleanup) == "function" then
@@ -1163,6 +1165,7 @@ ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "WOOjIEUI"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = game.CoreGui
+do
 local BUTTON_BACKGROUND_OPACITY = 0.22
 local function applyButtonOpacity(instance)
     if not instance:IsA("TextButton") then
@@ -1184,6 +1187,7 @@ ScreenGui.DescendantAdded:Connect(function(instance)
         end
     end)
 end)
+end
 RestoreGui = Instance.new("ScreenGui")
 RestoreGui.Name = "WOOjIEUI_Restore"
 RestoreGui.ResetOnSpawn = false
@@ -1200,6 +1204,7 @@ RestoreButton.ClipsDescendants = true
 RestoreButton.Visible = false
 RestoreButton.Active = true
 RestoreButton.ZIndex = 100
+do
 local RestoreImage = Instance.new("ImageLabel")
 RestoreImage.Name = "RestoreImage"
 RestoreImage.Parent = RestoreButton
@@ -1215,9 +1220,12 @@ RestoreImage.ZIndex = 101
 local RestoreImageCorner = Instance.new("UICorner")
 RestoreImageCorner.CornerRadius = UDim.new(1, 0)
 RestoreImageCorner.Parent = RestoreImage
+end
+do
 local RestoreCorner = Instance.new("UICorner")
 RestoreCorner.CornerRadius = UDim.new(1, 0)
 RestoreCorner.Parent = RestoreButton
+end
 RestoreButton.Parent = RestoreGui
 local restoreDragging = false
 local restoreDragStart
@@ -1342,6 +1350,7 @@ do
         cam:GetPropertyChangedSignal("ViewportSize"):Connect(updateWindowScale)
     end
 end
+do
 local RestoreFadeOverlay = Instance.new("Frame")
 RestoreFadeOverlay.Name = "RestoreFadeOverlay"
 RestoreFadeOverlay.Parent = ScreenGui
@@ -1353,12 +1362,14 @@ RestoreFadeOverlay.BorderSizePixel = 0
 RestoreFadeOverlay.Visible = false
 RestoreFadeOverlay.Active = false
 RestoreFadeOverlay.ZIndex = 200
+end
 local function applyCorner(obj, radius)
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, radius or 8)
     corner.Parent = obj
 end
 applyCorner(MainFrame, 16)
+do
 local BackgroundImage = Instance.new("ImageLabel")
 BackgroundImage.Name = "BackgroundImage"
 BackgroundImage.Parent = MainFrame
@@ -1373,6 +1384,7 @@ BackgroundImage.Active = false
 BackgroundImage.Selectable = false
 BackgroundImage.ZIndex = 0
 applyCorner(BackgroundImage, 16)
+end
 MainFrame.BackgroundTransparency = 0.06
 MainStroke = Instance.new("UIStroke")
 MainStroke.Parent = MainFrame
@@ -1392,6 +1404,7 @@ TopBar.BackgroundTransparency = 1
 TopBar.BorderSizePixel = 0
 TopBar.Size = UDim2.new(1, 0, 0, 36)
 applyCorner(TopBar, 12)
+do
 local TopBarCover = Instance.new("Frame")
 TopBarCover.Parent = TopBar
 TopBarCover.BackgroundColor3 = THEME.BackgroundMedium
@@ -1399,6 +1412,7 @@ TopBarCover.BackgroundTransparency = 1
 TopBarCover.BorderSizePixel = 0
 TopBarCover.Size = UDim2.new(1, 0, 0, 8)
 TopBarCover.Position = UDim2.new(0, 0, 1, -8)
+end
 local Title = Instance.new("TextLabel")
 Title.Parent = TopBar
 Title.Text = "Kamui Client"
@@ -1487,6 +1501,7 @@ InfoBtn.TextColor3 = THEME.Text
 InfoBtn.Font = Enum.Font.GothamBold
 InfoBtn.TextSize = 13
 applyCorner(InfoBtn, 4)
+do
 local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Parent = TopBar
 MinimizeBtn.Text = "-"
@@ -1795,6 +1810,8 @@ do
         end
     end)
 end
+end
+do
 local PopupFrame = Instance.new("Frame")
 PopupFrame.Parent = MainFrame
 PopupFrame.Size = UDim2.new(0.9, 0, 0.7, 0)
@@ -1978,6 +1995,7 @@ InfoBtn.MouseButton1Click:Connect(function()
     end)
     PopupContent.CanvasSize = UDim2.new(0, 0, 0, 0)
 end)
+end
 local TabHeader = Instance.new("ScrollingFrame")
 TabHeader.CanvasSize = UDim2.new(0, 0, 0, 296)
 TabHeader.ScrollBarThickness = 2
@@ -2423,11 +2441,13 @@ HomeContainer.BackgroundTransparency = 1
 HomeContainer.CanvasSize = UDim2.new(0, 0, 0, 190)
 HomeContainer.ScrollBarThickness = 2
 HomeContainer.Visible = true
+do
 local HomeLayout = Instance.new("UIListLayout")
 HomeLayout.Parent = HomeContainer
 HomeLayout.SortOrder = Enum.SortOrder.LayoutOrder
 HomeLayout.Padding = UDim.new(0, 8)
 HomeLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+end
 local SettingsContainer = Instance.new("ScrollingFrame")
 SettingsContainer.Parent = ContainerHolder
 SettingsContainer.Size = UDim2.new(1, 0, 1, 0)
@@ -2435,10 +2455,12 @@ SettingsContainer.BackgroundTransparency = 1
 SettingsContainer.CanvasSize = UDim2.new(0, 0, 0, 410)
 SettingsContainer.ScrollBarThickness = 2
 SettingsContainer.Visible = false
+do
 local SettingsLayout = Instance.new("UIListLayout")
 SettingsLayout.Parent = SettingsContainer
 SettingsLayout.Padding = UDim.new(0, 6)
 SettingsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+end
 local ProfilesContainer = Instance.new("ScrollingFrame")
 ProfilesContainer.Parent = ContainerHolder
 ProfilesContainer.Size = UDim2.new(1, 0, 1, 0)
@@ -2446,10 +2468,12 @@ ProfilesContainer.BackgroundTransparency = 1
 ProfilesContainer.CanvasSize = UDim2.new(0, 0, 0, 350)
 ProfilesContainer.ScrollBarThickness = 2
 ProfilesContainer.Visible = false
+do
 local ProfilesLayout = Instance.new("UIListLayout")
 ProfilesLayout.Parent = ProfilesContainer
 ProfilesLayout.Padding = UDim.new(0, 7)
 ProfilesLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+end
 local SkillsColorContainer = Instance.new("ScrollingFrame")
 SkillsColorContainer.Parent = ContainerHolder
 SkillsColorContainer.Size = UDim2.new(1, 0, 1, 0)
@@ -3395,10 +3419,12 @@ SkillColorPreview.Position = UDim2.new(0.5, -105, 0, 30)
 SkillColorPreview.BackgroundColor3 = Color3.fromRGB(SkillR, SkillG, SkillB)
 SkillColorPreview.BorderSizePixel = 0
 applyCorner(SkillColorPreview, 6)
+do
 local PreviewStroke = Instance.new("UIStroke")
 PreviewStroke.Parent = SkillColorPreview
 PreviewStroke.Color = THEME.Red
 PreviewStroke.Thickness = 1
+end
 local PreviewText = Instance.new("TextLabel")
 PreviewText.Parent = SkillColorPreview
 PreviewText.Size = UDim2.new(1, 0, 1, 0)
@@ -3753,6 +3779,7 @@ DCSwitch.BorderSizePixel = 0
 DCSwitch.Text = ""
 DCSwitch.AutoButtonColor = false
 applyCorner(DCSwitch, 100)
+do
 local DCKnob = Instance.new("Frame")
 DCKnob.Name = "Knob"
 DCKnob.Parent = DCSwitch
@@ -3780,6 +3807,7 @@ DCSwitch.MouseButton1Click:Connect(function()
         table.clear(deathCounterState)
     end
 end)
+end
 local EvasivePanel = Instance.new("Frame")
 EvasivePanel.Name = "EvasiveNotifier"
 EvasivePanel.Parent = FPSBoosterContainer
@@ -4005,6 +4033,7 @@ HeadlessKorbloxSwitch.BorderSizePixel = 0
 HeadlessKorbloxSwitch.Text = ""
 HeadlessKorbloxSwitch.AutoButtonColor = false
 applyCorner(HeadlessKorbloxSwitch, 100)
+do
 local HeadlessKorbloxKnob = Instance.new("Frame")
 HeadlessKorbloxKnob.Name = "Knob"
 HeadlessKorbloxKnob.Parent = HeadlessKorbloxSwitch
@@ -4030,6 +4059,7 @@ HeadlessKorbloxSwitch.MouseButton1Click:Connect(function()
     setKorblox(headlessKorbloxEnabled)
     updateHeadlessKorbloxSwitch(headlessKorbloxEnabled)
 end)
+end
 player.CharacterAdded:Connect(function()
     task.wait(1)
     if isCurrent() and headlessKorbloxEnabled then
@@ -4092,6 +4122,7 @@ M1EmoteOpenButton.MouseButton1Click:Connect(function()
         M1EmoteOpenButton.BackgroundColor3 = Color3.fromRGB(52, 8, 12)
     end
 end)
+do
 local function animSW(sw, kn, on)
     TweenService:Create(
         sw,
@@ -4530,6 +4561,7 @@ PSW.MouseButton1Click:Connect(function()
     potatoEnabled = not potatoEnabled
     applyBoost(potatoEnabled)
 end)
+end
 -- Update the notifier when characters or skill containers change instead of
 -- scanning every player on every frame. A periodic check catches renames and
 -- missed replication events without making the fallback a per-frame scan.
@@ -4638,6 +4670,7 @@ do
         end
     }
 end
+do
 local TabTransition = Instance.new("Frame")
 TabTransition.Parent = ContainerHolder
 TabTransition.Size = UDim2.new(1, 0, 1, 0)
@@ -4649,8 +4682,11 @@ TabTransition.ZIndex = 50
 TabTransition.Visible = true
 TabTransition.Active = false
 applyCorner(TabTransition, 8)
+end
 local currentTab = nil
+do
 local tabTransitioning = false
+end
 local function updateTabVisuals(tab)
     local buttons = {
         {HomeTabBtn, "Home"},
@@ -4716,6 +4752,7 @@ local function updateTabVisuals(tab)
     local gui = _G.KAMUI_GuiTab
     if gui and gui.Subtabs then gui.Subtabs.Visible = tab == "GUI" end
 end
+do
 local function showTabContent(tab)
     HomeContainer.Visible = tab == "Home"
     SettingsContainer.Visible = tab == "Settings"
@@ -4726,6 +4763,7 @@ local function showTabContent(tab)
     _G.KAMUI_MusicTab.Page.Visible = tab == "Music"
     _G.KAMUI_CombatTab.Page.Visible = tab == "Combat"
     _G.KAMUI_MovementTab.Page.Visible = tab == "Movement"
+end
 end
 ContainerHolder.ClipsDescendants = true
 _G.KAMUI_TabPush = {
@@ -5214,6 +5252,7 @@ MobileTrigger.Visible = false
 MobileTrigger.Draggable = true
 MobileTrigger.Active = true
 applyCorner(MobileTrigger, 28)
+do
 local TriggerStroke = Instance.new("UIStroke")
 TriggerStroke.Parent = MobileTrigger
 TriggerStroke.Color = Color3.fromRGB(58, 10, 15)
@@ -5266,6 +5305,7 @@ do
             setPressed(false)
         end
     end)
+end
 end
 ToggleBtn.MouseButton1Click:Connect(function()
     Config.Enabled = not Config.Enabled
@@ -5337,6 +5377,7 @@ CamSmoothBtn.MouseButton1Click:Connect(function()
     end
 end)
 -- Toggle ON means instant hide/show. Restore the preference when file storage is available.
+do
 local hideAnimEnabled = _G.KAMUI_HideAnimationEnabled == true
 pcall(function()
     if type(isfile) == "function" and type(readfile) == "function"
@@ -5346,6 +5387,7 @@ pcall(function()
 end)
 _G.KAMUI_HideAnimationEnabled = hideAnimEnabled
 _G.KAMUI_HideFX = {Time = 0.6, Tail = 0.3, Busy = false, Flash = false, Enabled = hideAnimEnabled}
+end
 function _G.KAMUI_HideFX.play(vx, vy, reverse)
     local FX = _G.KAMUI_HideFX
     if FX.Busy or not MainFrame then
@@ -5687,9 +5729,11 @@ local ProfileList = Instance.new("Frame")
 ProfileList.Parent = ProfilesContainer
 ProfileList.Size = UDim2.new(1, 0, 0, 10)
 ProfileList.BackgroundTransparency = 1
+do
 local ProfileListLayout = Instance.new("UIListLayout")
 ProfileListLayout.Parent = ProfileList
 ProfileListLayout.Padding = UDim.new(0, 6)
+end
 local function getProfileData()
     return {
         LethalDelay = Config.LethalDelay,
@@ -5996,6 +6040,7 @@ local function refreshSettingsUI()
         _G.KAMUI_DrawRefresh()
     end
 end
+do
 local function loadProfileData(data)
     if not data then
         return
@@ -6420,9 +6465,11 @@ LoadCodeBtn.MouseButton1Click:Connect(function()
 end)
 loadProfilesFromFile()
 rebuildProfileList()
+end
 --// CORE SETUP & NOCLIP
 ----------------------------------------------------------------
 
+do
 local function setup(char)
     if not isCurrent() then
         return
@@ -6543,6 +6590,7 @@ if player.Character then
     setup(player.Character)
 end
 player.CharacterAdded:Connect(setup)
+end
 player.CharacterAdded:Connect(function()
     if not isCurrent() then
         return
