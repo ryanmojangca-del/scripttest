@@ -1046,6 +1046,8 @@ for _, gui in pairs(game.CoreGui:GetChildren()) do
 end
 ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "WOOjIEUI"
+-- Rounded CanvasGroup masks require sibling Z-index rendering.
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = game.CoreGui
 do
@@ -15739,6 +15741,10 @@ return function()
         Size = UDim2.new(1, 0, 1, 0), Image = "", Visible = false,
         Active = false, Selectable = false, ZIndex = background.ZIndex
     }, customMask)
+    -- Round the image itself at the normal full-window layout as well as using
+    -- the outer mask. This prevents square image corners from peeking out on
+    -- clients where rounded CanvasGroup clipping is inconsistent.
+    local customImageCorner = make("UICorner", { CornerRadius = UDim.new(0, 16) }, customImage)
     -- Do not show a background through the rounded minimized pill.
     local miniPill = MainFrame:FindFirstChild("MiniPill")
     local backgroundInitiallyVisible = background.Visible
@@ -16402,6 +16408,13 @@ return function()
         local manual = state.imageMode == "Manual"
         local imageWidth = manual and state.manualWidth / 540 or state.imageZoom
         local imageHeight = manual and state.manualHeight / 330 or state.imageZoom
+        -- Only round the image itself when its edges coincide with the window.
+        -- For offset/zoom/manual layouts the fixed outer mask does the clipping,
+        -- so we do not introduce rounded corners in the middle of the image.
+        local fitsWindow = math.abs(imageWidth - 1) < 0.0001
+            and math.abs(imageHeight - 1) < 0.0001
+            and math.abs(state.imageX) < 0.0001 and math.abs(state.imageY) < 0.0001
+        customImageCorner.CornerRadius = UDim.new(0, fitsWindow and 16 or 0)
         for _, image in ipairs({customImage, manualPreviewImage}) do
             image.ScaleType = manual and Enum.ScaleType.Stretch or scaleTypes[state.imageMode]
             image.Size = UDim2.new(imageWidth, 0, imageHeight, 0)
