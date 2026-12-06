@@ -133,7 +133,7 @@ _G.KAMUI_Modules = {
     M1Emote = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamum1emote",
     Backdash = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamubackdash",
     TrueTwisted = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamutwisted",
-    Music = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamuimusic",
+    Music = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamuimusic2",
 }
 _G.KAMUI_ModuleCache = _G.KAMUI_ModuleCache or {}
 _G.KAMUI_ModuleCache.Music = nil -- refresh Music on each full script execution
@@ -1261,7 +1261,7 @@ BackgroundImage.Size = UDim2.new(1, 0, 1, 0)
 BackgroundImage.Position = UDim2.new(0, 0, 0, 0)
 BackgroundImage.BackgroundTransparency = 1
 BackgroundImage.BorderSizePixel = 0
-BackgroundImage.Image = "rbxassetid://135016327821234"
+BackgroundImage.Image = "" -- Default is a plain background; Custom supplies its own image.
 BackgroundImage.ImageTransparency = 0.86 -- set back to 0.38 for the old, more visible background image
 BackgroundImage.ScaleType = Enum.ScaleType.Crop
 BackgroundImage.Active = false
