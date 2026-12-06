@@ -1,3 +1,118 @@
+-- KAMUI mobile diagnostic. Temporary troubleshooting version; no network logs are sent.
+local messages = {}
+local output, copyButton
+local closed = false
+local function record(value)
+    local text = tostring(value)
+    table.insert(messages, text)
+    if #messages > 24 then table.remove(messages, 1) end
+    local report = table.concat(messages, "\n")
+    if output and output.Parent then output.Text = report end
+    pcall(function() print("[KAMUI diagnostic] " .. text) end)
+end
+local onScreenOk, screenOrError = pcall(function()
+    local players = game:GetService("Players")
+    local player = players.LocalPlayer
+    if not player then error("LocalPlayer not available") end
+    local holder = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 5)
+    if not holder then error("PlayerGui not available") end
+    local old = holder:FindFirstChild("KamuiMobileDiagnostic")
+    if old then old:Destroy() end
+    local screen = Instance.new("ScreenGui")
+    screen.Name = "KamuiMobileDiagnostic"
+    screen.ResetOnSpawn = false
+    screen.DisplayOrder = 999999
+    screen.IgnoreGuiInset = true
+    screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    screen.Parent = holder
+    local panel = Instance.new("Frame")
+    panel.Name = "Panel"
+    panel.AnchorPoint = Vector2.new(0.5, 0)
+    panel.Position = UDim2.new(0.5, 0, 0, 25)
+    panel.Size = UDim2.new(0.90, 0, 0, 180)
+    panel.BackgroundColor3 = Color3.fromRGB(17, 17, 20)
+    panel.BorderSizePixel = 0
+    panel.Parent = screen
+    local constraint = Instance.new("UISizeConstraint")
+    constraint.MaxSize = Vector2.new(560, 180)
+    constraint.Parent = panel
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 10)
+    corner.Parent = panel
+    local outline = Instance.new("UIStroke")
+    outline.Color = Color3.fromRGB(25, 194, 224)
+    outline.Thickness = 1
+    outline.Parent = panel
+    local title = Instance.new("TextLabel")
+    title.BackgroundTransparency = 1
+    title.Position = UDim2.new(0, 12, 0, 7)
+    title.Size = UDim2.new(1, -90, 0, 22)
+    title.Text = "KAMUI MOBILE DIAGNOSTIC"
+    title.TextColor3 = Color3.fromRGB(25, 213, 242)
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 13
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = panel
+    local scroll = Instance.new("ScrollingFrame")
+    scroll.Position = UDim2.new(0, 10, 0, 34)
+    scroll.Size = UDim2.new(1, -20, 1, -44)
+    scroll.BackgroundTransparency = 1
+    scroll.BorderSizePixel = 0
+    scroll.ScrollBarThickness = 3
+    scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    scroll.CanvasSize = UDim2.new()
+    scroll.Parent = panel
+    output = Instance.new("TextLabel")
+    output.Name = "Report"
+    output.BackgroundTransparency = 1
+    output.Size = UDim2.new(1, -8, 0, 0)
+    output.AutomaticSize = Enum.AutomaticSize.Y
+    output.Text = "Preparing diagnostic..."
+    output.TextColor3 = Color3.fromRGB(238, 238, 242)
+    output.Font = Enum.Font.Code
+    output.TextSize = 12
+    output.TextWrapped = true
+    output.TextXAlignment = Enum.TextXAlignment.Left
+    output.TextYAlignment = Enum.TextYAlignment.Top
+    output.Parent = scroll
+    copyButton = Instance.new("TextButton")
+    copyButton.Position = UDim2.new(1, -76, 0, 7)
+    copyButton.Size = UDim2.new(0, 45, 0, 22)
+    copyButton.BackgroundColor3 = Color3.fromRGB(35, 52, 56)
+    copyButton.TextColor3 = Color3.fromRGB(235, 235, 235)
+    copyButton.Font = Enum.Font.GothamMedium
+    copyButton.TextSize = 11
+    copyButton.Text = "Copy"
+    copyButton.Parent = panel
+    copyButton.MouseButton1Click:Connect(function()
+        if type(setclipboard) == "function" then
+            local ok = pcall(setclipboard, table.concat(messages, "\n"))
+            copyButton.Text = ok and "Copied" or "Failed"
+        else
+            copyButton.Text = "No copy"
+        end
+    end)
+    local close = Instance.new("TextButton")
+    close.Position = UDim2.new(1, -27, 0, 7)
+    close.Size = UDim2.new(0, 20, 0, 22)
+    close.BackgroundTransparency = 1
+    close.TextColor3 = Color3.fromRGB(235, 235, 235)
+    close.Text = "×"
+    close.Font = Enum.Font.GothamBold
+    close.TextSize = 16
+    close.Parent = panel
+    close.MouseButton1Click:Connect(function()
+        closed = true
+        if _G.KAMUI_DiagMark == record then _G.KAMUI_DiagMark = nil end
+        screen:Destroy()
+    end)
+    return screen
+end)
+if not onScreenOk then pcall(function() warn("[KAMUI diagnostic] Screen failed: " .. tostring(screenOrError)) end) end
+_G.KAMUI_DiagMark = record
+record(onScreenOk and "Diagnostic ready. Starting embedded script..." or "Diagnostic screen unavailable; check executor output.")
+local source = [=========================[
+if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Script started; reading services") end
 local UIS = game:GetService("UserInputService")
 --// RunService wrapper: every per-frame callback this script registers shuts itself off (and disconnects)
 --// as soon as a newer execution of the script (or the close button) replaces this one. Before, old
@@ -131,7 +246,7 @@ _G.KAMUI_Modules = {
     M1Emote = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamum1emote",
     Backdash = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamubackdash",
     TrueTwisted = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamutwisted",
-    Music = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamuimusic2",
+    Music = "https://raw.githubusercontent.com/ryanmojangca-del/scripttest/refs/heads/main/kamuimusic",
 }
 _G.KAMUI_ModuleCache = _G.KAMUI_ModuleCache or {}
 _G.KAMUI_ModuleCache.Music = nil -- refresh Music on each full script execution
@@ -178,6 +293,7 @@ _G.KAMUI_LoadModule = function(name)
     end
     return fn
 end
+if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Services loaded; preparing configuration") end
 local Config = {
     Enabled = true,
     LethalEnabled = true,
@@ -1042,6 +1158,7 @@ for _, gui in pairs(game.CoreGui:GetChildren()) do
         gui:Destroy()
     end
 end
+if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Creating main ScreenGui") end
 ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "WOOjIEUI"
 ScreenGui.ResetOnSpawn = false
@@ -1175,6 +1292,7 @@ RestoreButton.MouseButton1Click:Connect(function()
     hideRestoreButton()
     _G.KAMUI_HideFX.show(buttonCenterX, buttonCenterY)
 end)
+if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Creating main window") end
 MainFrame = Instance.new("Frame")
 MainFrame.Parent = ScreenGui
 MainFrame.Name = "MainFrame"
@@ -4647,6 +4765,7 @@ _G.KAMUI_TabPush.settle = function(show)
         page.Visible = (name == show)
     end
 end
+if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Basic window created; preparing tabs") end
 local function setTab(tab)
     if not isCurrent() then
         return
@@ -15373,17 +15492,22 @@ end
 _G.KAMUI_ContentInit = function()
     local ok, UI = pcall(_G.KAMUI_UIKit)
     if not ok then
+        if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Content kit error: " .. tostring(UI)) end
         warn("[KAMUI] content kit failed:", UI)
         return
     end
     for _, name in ipairs({ "Home", "Settings", "Profiles", "Skills", "Others", "GUI", "Combat", "Movement" }) do
+        if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Building tab: " .. name) end
         local ok2, err = pcall(_G["KAMUI_Build" .. name], UI)
         if not ok2 then
+            if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark(name .. " tab error: " .. tostring(err)) end
             warn("[dw] " .. name .. " tab redesign failed:", err)
         end
     end
 end
+if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Initializing tab content") end
 _G.KAMUI_ContentInit()
+if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Tab content finished; starting themes") end
 
 -- Theme manager adapted from the user's bundle; Default and Custom are available.
 do
@@ -16716,6 +16840,7 @@ end
                 getCurrentTab = function() return currentTab end })()
         end)
         if not ok then
+            if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Themes error: " .. tostring(err)) end
             warn("[KAMUI themes] Could not initialize; original GUI restored:", err)
             if type(_G.KAMUI_ThemeDisconnect) == "function" then pcall(_G.KAMUI_ThemeDisconnect) end
             local header = G.Subtabs
@@ -16731,6 +16856,13 @@ end
     end
 end
 
+if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Startup code finished; scheduling module prefetch") end
+if type(_G.KAMUI_DiagMark) == "function" then
+    local okDiag, diagState = pcall(function()
+        return "GUI enabled=" .. tostring(ScreenGui.Enabled) .. ", window visible=" .. tostring(MainFrame.Visible) .. ", parent=" .. tostring(ScreenGui.Parent and ScreenGui.Parent.Name or "none")
+    end)
+    if okDiag then _G.KAMUI_DiagMark(diagState) end
+end
 task.delay(3, function()
     for name in pairs(_G.KAMUI_Modules) do
         task.spawn(function()
@@ -16739,3 +16871,31 @@ task.delay(3, function()
     end
 end)
 
+]=========================]
+task.spawn(function()
+    -- Let Roblox draw the diagnostic panel before the compile starts.
+    task.wait(0.15)
+    record("Compiling script (" .. tostring(#source) .. " bytes)...")
+    if type(loadstring) ~= "function" then
+        record("ERROR: loadstring is unavailable in this executor.")
+        return
+    end
+    local ok, fn, compileErr = pcall(loadstring, source)
+    source = nil
+    if not ok then record("COMPILE ERROR: " .. tostring(fn)); return end
+    if type(fn) ~= "function" then record("COMPILE ERROR: " .. tostring(compileErr)); return end
+    record("Compile passed. Starting script...")
+    task.wait()
+    local ran, err = xpcall(fn, function(e)
+        if type(debug) == "table" and type(debug.traceback) == "function" then
+            local traceOk, trace = pcall(debug.traceback, tostring(e), 2)
+            if traceOk then return trace end
+        end
+        return tostring(e)
+    end)
+    if not ran then
+        record("STARTUP ERROR: " .. tostring(err))
+    else
+        record("Main startup returned. If GUI is missing, send this report.")
+    end
+end)
