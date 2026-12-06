@@ -1,118 +1,3 @@
--- KAMUI mobile diagnostic. Temporary troubleshooting version; no network logs are sent.
-local messages = {}
-local output, copyButton
-local closed = false
-local function record(value)
-    local text = tostring(value)
-    table.insert(messages, text)
-    if #messages > 24 then table.remove(messages, 1) end
-    local report = table.concat(messages, "\n")
-    if output and output.Parent then output.Text = report end
-    pcall(function() print("[KAMUI diagnostic] " .. text) end)
-end
-local onScreenOk, screenOrError = pcall(function()
-    local players = game:GetService("Players")
-    local player = players.LocalPlayer
-    if not player then error("LocalPlayer not available") end
-    local holder = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 5)
-    if not holder then error("PlayerGui not available") end
-    local old = holder:FindFirstChild("KamuiMobileDiagnostic")
-    if old then old:Destroy() end
-    local screen = Instance.new("ScreenGui")
-    screen.Name = "KamuiMobileDiagnostic"
-    screen.ResetOnSpawn = false
-    screen.DisplayOrder = 999999
-    screen.IgnoreGuiInset = true
-    screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    screen.Parent = holder
-    local panel = Instance.new("Frame")
-    panel.Name = "Panel"
-    panel.AnchorPoint = Vector2.new(0.5, 0)
-    panel.Position = UDim2.new(0.5, 0, 0, 25)
-    panel.Size = UDim2.new(0.90, 0, 0, 180)
-    panel.BackgroundColor3 = Color3.fromRGB(17, 17, 20)
-    panel.BorderSizePixel = 0
-    panel.Parent = screen
-    local constraint = Instance.new("UISizeConstraint")
-    constraint.MaxSize = Vector2.new(560, 180)
-    constraint.Parent = panel
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 10)
-    corner.Parent = panel
-    local outline = Instance.new("UIStroke")
-    outline.Color = Color3.fromRGB(25, 194, 224)
-    outline.Thickness = 1
-    outline.Parent = panel
-    local title = Instance.new("TextLabel")
-    title.BackgroundTransparency = 1
-    title.Position = UDim2.new(0, 12, 0, 7)
-    title.Size = UDim2.new(1, -90, 0, 22)
-    title.Text = "KAMUI MOBILE DIAGNOSTIC"
-    title.TextColor3 = Color3.fromRGB(25, 213, 242)
-    title.Font = Enum.Font.GothamBold
-    title.TextSize = 13
-    title.TextXAlignment = Enum.TextXAlignment.Left
-    title.Parent = panel
-    local scroll = Instance.new("ScrollingFrame")
-    scroll.Position = UDim2.new(0, 10, 0, 34)
-    scroll.Size = UDim2.new(1, -20, 1, -44)
-    scroll.BackgroundTransparency = 1
-    scroll.BorderSizePixel = 0
-    scroll.ScrollBarThickness = 3
-    scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    scroll.CanvasSize = UDim2.new()
-    scroll.Parent = panel
-    output = Instance.new("TextLabel")
-    output.Name = "Report"
-    output.BackgroundTransparency = 1
-    output.Size = UDim2.new(1, -8, 0, 0)
-    output.AutomaticSize = Enum.AutomaticSize.Y
-    output.Text = "Preparing diagnostic..."
-    output.TextColor3 = Color3.fromRGB(238, 238, 242)
-    output.Font = Enum.Font.Code
-    output.TextSize = 12
-    output.TextWrapped = true
-    output.TextXAlignment = Enum.TextXAlignment.Left
-    output.TextYAlignment = Enum.TextYAlignment.Top
-    output.Parent = scroll
-    copyButton = Instance.new("TextButton")
-    copyButton.Position = UDim2.new(1, -76, 0, 7)
-    copyButton.Size = UDim2.new(0, 45, 0, 22)
-    copyButton.BackgroundColor3 = Color3.fromRGB(35, 52, 56)
-    copyButton.TextColor3 = Color3.fromRGB(235, 235, 235)
-    copyButton.Font = Enum.Font.GothamMedium
-    copyButton.TextSize = 11
-    copyButton.Text = "Copy"
-    copyButton.Parent = panel
-    copyButton.MouseButton1Click:Connect(function()
-        if type(setclipboard) == "function" then
-            local ok = pcall(setclipboard, table.concat(messages, "\n"))
-            copyButton.Text = ok and "Copied" or "Failed"
-        else
-            copyButton.Text = "No copy"
-        end
-    end)
-    local close = Instance.new("TextButton")
-    close.Position = UDim2.new(1, -27, 0, 7)
-    close.Size = UDim2.new(0, 20, 0, 22)
-    close.BackgroundTransparency = 1
-    close.TextColor3 = Color3.fromRGB(235, 235, 235)
-    close.Text = "×"
-    close.Font = Enum.Font.GothamBold
-    close.TextSize = 16
-    close.Parent = panel
-    close.MouseButton1Click:Connect(function()
-        closed = true
-        if _G.KAMUI_DiagMark == record then _G.KAMUI_DiagMark = nil end
-        screen:Destroy()
-    end)
-    return screen
-end)
-if not onScreenOk then pcall(function() warn("[KAMUI diagnostic] Screen failed: " .. tostring(screenOrError)) end) end
-_G.KAMUI_DiagMark = record
-record(onScreenOk and "Diagnostic ready. Starting embedded script..." or "Diagnostic screen unavailable; check executor output.")
-local source = [=========================[
-if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Script started; reading services") end
 local UIS = game:GetService("UserInputService")
 --// RunService wrapper: every per-frame callback this script registers shuts itself off (and disconnects)
 --// as soon as a newer execution of the script (or the close button) replaces this one. Before, old
@@ -295,7 +180,6 @@ _G.KAMUI_LoadModule = function(name)
     end
     return fn
 end
-if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Services loaded; preparing configuration") end
 local Config = {
     Enabled = true,
     LethalEnabled = true,
@@ -1160,7 +1044,6 @@ for _, gui in pairs(game.CoreGui:GetChildren()) do
         gui:Destroy()
     end
 end
-if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Creating main ScreenGui") end
 ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "WOOjIEUI"
 ScreenGui.ResetOnSpawn = false
@@ -1300,7 +1183,6 @@ RestoreButton.MouseButton1Click:Connect(function()
     hideRestoreButton()
     _G.KAMUI_HideFX.show(buttonCenterX, buttonCenterY)
 end)
-if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Creating main window") end
 MainFrame = Instance.new("Frame")
 MainFrame.Parent = ScreenGui
 MainFrame.Name = "MainFrame"
@@ -2779,10 +2661,15 @@ do
     local function velProp(m)
         return m:IsA("LinearVelocity") and "VectorVelocity" or "Velocity"
     end
+    local appliedAny = false -- true only while a dash is being scaled (so a switch-off can still restore it)
     local function findDash(root)
         local d = root:FindFirstChild("dodgevelocity")
         if d then
             return d
+        end
+        -- nothing that moves the character at all: skip the child scan (this runs every frame)
+        if not root:FindFirstChildOfClass("BodyVelocity") and not root:FindFirstChildOfClass("LinearVelocity") then
+            return nil
         end
         for _, c in ipairs(root:GetChildren()) do
             if c:IsA("BodyVelocity") or c:IsA("LinearVelocity") then
@@ -2798,6 +2685,10 @@ do
         if not isCurrent() then
             return
         end
+        -- feature off (or multiplier 1) and nothing left to restore: no lookups at all
+        if not appliedAny and not (M.Enabled and math.abs((tonumber(M.Distance) or 1) - 1) >= 0.001) then
+            return
+        end
         local char = player.Character
         local root = char and char:FindFirstChild("HumanoidRootPart")
         if not root then
@@ -2805,6 +2696,7 @@ do
         end
         local dash = findDash(root)
         if not dash or not (dash:IsA("BodyVelocity") or dash:IsA("LinearVelocity")) then
+            appliedAny = false
             return
         end
         local prop = velProp(dash)
@@ -2828,6 +2720,7 @@ do
                 st.last = st.base
                 st.applied = false
             end
+            appliedAny = false
             return
         end
         if (cur - st.last).Magnitude > 0.05 then
@@ -2836,10 +2729,16 @@ do
         local scaled = st.base * mult
         st.last = scaled
         st.applied = true
+        appliedAny = true
         dash[prop] = scaled
     end
+    -- UIS:GetLastInputType() was called twice every frame; it only changes on input, so it is cached
+    local touchLast = UIS.TouchEnabled and UIS:GetLastInputType() == Enum.UserInputType.Touch
+    conns[#conns + 1] = UIS.LastInputTypeChanged:Connect(function(t)
+        touchLast = UIS.TouchEnabled and t == Enum.UserInputType.Touch
+    end)
     local function isTouchInput()
-        return UIS.TouchEnabled and UIS:GetLastInputType() == Enum.UserInputType.Touch
+        return touchLast
     end
     conns[#conns + 1] = RunService.PreSimulation:Connect(function()
         if isTouchInput() then updateDashMultiplier() end
@@ -2857,26 +2756,28 @@ do
         orig = { captured = false }
         _G.KAMUI_NoSideCDOrig = orig
     end
+    local function flagsOn()
+        if not orig.captured then
+            orig.captured = true
+            orig.noDash = Workspace:GetAttribute("NoDashCooldown")
+            orig.effect = Workspace:GetAttribute("EffectAffects")
+        end
+        if Workspace:GetAttribute("NoDashCooldown") ~= true then
+            Workspace:SetAttribute("NoDashCooldown", true)
+        end
+        if Workspace:GetAttribute("EffectAffects") ~= 1 then
+            Workspace:SetAttribute("EffectAffects", 1)
+        end
+    end
+    local function flagsOff()
+        if orig.captured then
+            orig.captured = false
+            Workspace:SetAttribute("NoDashCooldown", orig.noDash)
+            Workspace:SetAttribute("EffectAffects", orig.effect)
+        end
+    end
     local function setServerFlags(on)
-        pcall(function()
-            if on then
-                if not orig.captured then
-                    orig.captured = true
-                    orig.noDash = Workspace:GetAttribute("NoDashCooldown")
-                    orig.effect = Workspace:GetAttribute("EffectAffects")
-                end
-                if Workspace:GetAttribute("NoDashCooldown") ~= true then
-                    Workspace:SetAttribute("NoDashCooldown", true)
-                end
-                if Workspace:GetAttribute("EffectAffects") ~= 1 then
-                    Workspace:SetAttribute("EffectAffects", 1)
-                end
-            elseif orig.captured then
-                orig.captured = false
-                Workspace:SetAttribute("NoDashCooldown", orig.noDash)
-                Workspace:SetAttribute("EffectAffects", orig.effect)
-            end
-        end)
+        pcall(on and flagsOn or flagsOff)
     end
     local function clearAttr(char)
         pcall(function()
@@ -2991,6 +2892,9 @@ do
         if not isCurrent() then
             return
         end
+        if not M.SJEnabled and not wasOn then
+            return
+        end
         local char = player.Character
         local hum = char and char:FindFirstChildOfClass("Humanoid")
         if not hum then
@@ -3017,8 +2921,12 @@ do
             end)
         end
     end
+    local touchLastWJ = UIS.TouchEnabled and UIS:GetLastInputType() == Enum.UserInputType.Touch
+    conns[#conns + 1] = UIS.LastInputTypeChanged:Connect(function(t)
+        touchLastWJ = UIS.TouchEnabled and t == Enum.UserInputType.Touch
+    end)
     local function isTouchWalkJump()
-        return UIS.TouchEnabled and UIS:GetLastInputType() == Enum.UserInputType.Touch
+        return touchLastWJ
     end
     conns[#conns + 1] = RunService.PreSimulation:Connect(function()
         if isTouchWalkJump() then updateWalkJump() end
@@ -3838,7 +3746,7 @@ do
     end
     local function removeTag(w)
         if w.tag then w.tag:Destroy() end
-        w.tag, w.label, w.segments, w.lastSecond, w.lastSegments = nil, nil, nil, nil, nil
+        w.tag, w.label, w.gradRight, w.gradLeft, w.lastSecond, w.lastAngle = nil, nil, nil, nil, nil, nil
     end
     local function rounded(parent, radius)
         local c = Instance.new("UICorner")
@@ -3873,26 +3781,44 @@ do
         circle.Size = UDim2.fromOffset(36, 36); circle.Parent = bb; rounded(circle, 18)
         local track = Instance.new("UIStroke")
         track.Color = Color3.fromRGB(67, 43, 46); track.Thickness = 3; track.Parent = circle
-        -- Short overlapping tangent bars form a continuous-looking ring.
-        -- Only active cooldowns allocate them; one shared ticker updates them.
-        local segments = {}
-        for i = 1, 72 do
-            local a = (i - 1) * (2 * math.pi / 72)
-            local segment = Instance.new("Frame")
-            segment.Name = "Arc"; segment.AnchorPoint = Vector2.new(0.5, 0.5)
-            segment.Position = UDim2.fromOffset(18 + 16 * math.sin(a), 18 - 16 * math.cos(a))
-            segment.Size = UDim2.fromOffset(2.6, 3); segment.Rotation = math.deg(a)
-            segment.BorderSizePixel = 0; segment.ZIndex = 2
-            segment.BackgroundColor3 = Color3.fromRGB(226, 24, 37); segment.Parent = circle
-            segments[i] = segment
+        -- Progress ring: two clipped half-rings whose UIGradient rotates with the remaining time.
+        -- About 16 instances per tag (it used to be 72 rotated frames), updated by one shared ticker.
+        local INSET = 3
+        local alphaSeq = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0),
+            NumberSequenceKeypoint.new(0.5, 0),
+            NumberSequenceKeypoint.new(0.501, 1),
+            NumberSequenceKeypoint.new(1, 1)
+        })
+        local function half(name, xScale, ringX)
+            local clip = Instance.new("Frame")
+            clip.Name = name; clip.BackgroundTransparency = 1; clip.BorderSizePixel = 0
+            clip.ClipsDescendants = true; clip.ZIndex = 2
+            clip.Position = UDim2.fromScale(xScale, 0); clip.Size = UDim2.fromScale(0.5, 1)
+            clip.Parent = circle
+            local ring = Instance.new("Frame")
+            ring.Name = "Ring"; ring.BackgroundTransparency = 1; ring.BorderSizePixel = 0
+            ring.ZIndex = 2
+            ring.Position = UDim2.new(ringX, INSET, 0, INSET)
+            ring.Size = UDim2.new(2, -2 * INSET, 1, -2 * INSET)
+            ring.Parent = clip
+            rounded(ring, 100)
+            local st = Instance.new("UIStroke")
+            st.Color = Color3.fromRGB(226, 24, 37); st.Thickness = 3
+            st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; st.Parent = ring
+            local g = Instance.new("UIGradient")
+            g.Transparency = alphaSeq; g.Parent = st
+            return g
         end
+        local gradRight = half("RightHalf", 0.5, -1)
+        local gradLeft = half("LeftHalf", 0, 0)
         local label = Instance.new("TextLabel")
         label.Name = "Seconds"; label.BackgroundTransparency = 1
         label.Size = UDim2.fromScale(1, 1); label.Font = Enum.Font.GothamBold
         label.TextSize = 14; label.TextColor3 = Color3.fromRGB(255, 255, 255)
         label.Text = "30"; label.ZIndex = 3; label.Parent = circle
         bb.Parent = head
-        w.tag, w.label, w.segments = bb, label, segments
+        w.tag, w.label, w.gradRight, w.gradLeft = bb, label, gradRight, gradLeft
         return true
     end
     local function update()
@@ -3905,12 +3831,12 @@ do
                 if (not w.tag or not w.tag.Parent) and not makeTag(w) then continue end
                 local seconds = math.clamp(math.ceil(remaining), 1, LENGTH)
                 if seconds ~= w.lastSecond then w.label.Text = tostring(seconds); w.lastSecond = seconds end
-                local segments = math.clamp(math.ceil(remaining / LENGTH * 72), 1, 72)
-                if segments ~= w.lastSegments then
-                    for i, frame in ipairs(w.segments) do
-                        frame.Visible = i <= segments
-                    end
-                    w.lastSegments = segments
+                -- clockwise from the top: right half covers 0-180, left half 180-360
+                local angle = math.clamp(remaining / LENGTH, 0, 1) * 360
+                if not w.lastAngle or math.abs(angle - w.lastAngle) >= 0.5 then
+                    w.gradRight.Rotation = math.clamp(angle, 0, 180)
+                    w.gradLeft.Rotation = math.clamp(angle, 180, 360)
+                    w.lastAngle = angle
                 end
             end
         end
@@ -3950,7 +3876,7 @@ do
         if not remaining then return end
         w.endsAt = os.clock() + remaining
         active[w.player] = w
-        if w.tag then w.lastSecond, w.lastSegments = nil, nil end
+        if w.tag then w.lastSecond, w.lastAngle = nil, nil end
         update(); startTicker()
     end
     local function attach(w, char)
@@ -4149,21 +4075,46 @@ local EFF_CLS = {
     "BillboardGui"
 }
 local LFXCLS = { "BloomEffect", "BlurEffect", "ColorCorrectionEffect", "DepthOfFieldEffect", "SunRaysEffect" }
+fpsOptions.getProp = function(o, p)
+    return o[p]
+end
+fpsOptions.setProp = function(o, p, v)
+    o[p] = v
+end
+fpsOptions.restoredSince = 0
+-- Effects are created and destroyed constantly in a fight. The restore list used to keep every one of
+-- them (and the destroyed object) for the whole session, so memory and the restore work kept growing.
+-- Every 300 new entries, the entries whose object is gone are dropped.
+fpsOptions.pruneRestored = function()
+    local n = #fpsRestored
+    local j = 0
+    for i = 1, n do
+        local r = fpsRestored[i]
+        local o = r.obj
+        if o and o.Parent then
+            j = j + 1
+            fpsRestored[j] = r
+        end
+    end
+    for i = n, j + 1, -1 do
+        fpsRestored[i] = nil
+    end
+end
 local function fpsDisableProp(obj, prop, val)
     if not obj then
         return
     end
-    local oldValue
-    local success = pcall(function()
-        oldValue = obj[prop]
-    end)
+    local success, oldValue = pcall(fpsOptions.getProp, obj, prop)
     if not success then
         return
     end
     table.insert(fpsRestored, { obj = obj, prop = prop, old = oldValue })
-    pcall(function()
-        obj[prop] = val
-    end)
+    pcall(fpsOptions.setProp, obj, prop, val)
+    fpsOptions.restoredSince = fpsOptions.restoredSince + 1
+    if fpsOptions.restoredSince >= 300 then
+        fpsOptions.restoredSince = 0
+        fpsOptions.pruneRestored()
+    end
 end
 local function fpsRestoreWhere(fn)
     for i = #fpsRestored, 1, -1 do
@@ -4280,30 +4231,44 @@ _G.KAMUI_FPSTreeCleanup = function()
     fpsOptions.restoreTrees()
     fpsOptions.restoreWalls()
 end
+fpsOptions.effClass = {}
 local function disableEffObj(v)
-    if fpsOptions.keepTextures and (v:IsA("Decal") or v:IsA("Texture")) then
+    -- IsA only depends on the class, so the answer is remembered per ClassName
+    local className = v.ClassName
+    local isEffect = fpsOptions.effClass[className]
+    if isEffect == nil then
+        isEffect = false
+        for _, cls in ipairs(EFF_CLS) do
+            if v:IsA(cls) then
+                isEffect = true
+                break
+            end
+        end
+        fpsOptions.effClass[className] = isEffect
+    end
+    if not isEffect then
+        return
+    end
+    local isTex = v:IsA("Decal") or v:IsA("Texture")
+    if isTex and fpsOptions.keepTextures then
         return
     end
     if (v.Name == "SkillTag" or v.Name == "KamuiEvasiveTag") and v:IsA("BillboardGui") then
         return
     end
-    for _, cls in ipairs(
-        EFF_CLS
-    ) do
-        if v:IsA(cls) then
-            local prop = (v:IsA("Decal") or v:IsA("Texture")) and "Transparency" or "Enabled"
-            local bad = prop == "Transparency" and 1 or false
-            pcall(function()
-                if v[prop] ~= bad then
-                    fpsDisableProp(v, prop, bad)
-                end
-            end)
-            break
-        end
+    local prop = isTex and "Transparency" or "Enabled"
+    local bad = isTex and 1 or false
+    local ok, cur = pcall(fpsOptions.getProp, v, prop)
+    if ok and cur ~= bad then
+        fpsDisableProp(v, prop, bad)
     end
 end
 -- Walk the workspace incrementally instead of modifying the entire map in one frame.
 -- The generation prevents an old worker from touching objects after a rapid toggle.
+fpsOptions.budget = function()
+    local uis = game:GetService("UserInputService")
+    return (uis.TouchEnabled and not uis.KeyboardEnabled) and 0.001 or 0.002
+end
 local fpsScan = (function()
     local generation = 0
     local function start()
@@ -4311,7 +4276,8 @@ local fpsScan = (function()
         local mine = generation
         local pending, pendingHead, pendingTail = {}, 1, 0
         local scan, scanHead, scanTail = { Workspace }, 1, 1
-        local seen = {}
+        local seen = setmetatable({}, { __mode = "k" })
+        local budget = fpsOptions.budget()
         fpsDescConn = Workspace.DescendantAdded:Connect(function(v)
             if potatoEnabled and mine == generation then
                 pendingTail = pendingTail + 1
@@ -4323,7 +4289,7 @@ local fpsScan = (function()
                 local started = os.clock()
                 local handled = 0
                 -- Prioritize new effects while keeping time available for the initial scan.
-                while pendingHead <= pendingTail and handled < 40 and os.clock() - started < 0.002 do
+                while pendingHead <= pendingTail and handled < 40 and os.clock() - started < budget do
                     local v = pending[pendingHead]
                     pending[pendingHead] = nil
                     pendingHead = pendingHead + 1
@@ -4336,7 +4302,7 @@ local fpsScan = (function()
                 if pendingHead > pendingTail then
                     pendingHead, pendingTail = 1, 0
                 end
-                while scanHead <= scanTail and handled < 120 and os.clock() - started < 0.002 do
+                while scanHead <= scanTail and handled < 120 and os.clock() - started < budget do
                     local v = scan[scanHead]
                     scan[scanHead] = nil
                     scanHead = scanHead + 1
@@ -4348,9 +4314,7 @@ local fpsScan = (function()
                             fpsOptions.processTree(v)
                             if not fpsOptions.keepTextures and v:IsA("BasePart") and v.Material ~= Enum.Material.SmoothPlastic then
                                 table.insert(fpsTexCache, { obj = v, old = v.Material })
-                                pcall(function()
-                                    v.Material = Enum.Material.SmoothPlastic
-                                end)
+                                pcall(fpsOptions.setProp, v, "Material", Enum.Material.SmoothPlastic)
                             end
                         end
                         for _, child in ipairs(v:GetChildren()) do
@@ -4803,7 +4767,6 @@ _G.KAMUI_TabPush.settle = function(show)
         page.Visible = (name == show)
     end
 end
-if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Basic window created; preparing tabs") end
 local function setTab(tab)
     if not isCurrent() then
         return
@@ -11575,6 +11538,44 @@ CC.BlockLockAim = false -- independent Auto block lock aim
 CC.BlockLockAimMode = "Legit" -- independent Legit / Blatant mode
 CC.BlockAutoM1 = false -- auto M1 punish / interrupt
 CC.BlockDashPredict = false -- respond to side-dash markers and animations
+-- Shared helpers for the per-frame combat loops. Players:GetPlayers() builds a new table every call and
+-- every loop used to call it each frame (plus several FindFirstChild per player); the list is now kept
+-- by events and a character's parts are looked up once and reused until they change.
+for _, c in ipairs(_G.KAMUI_PlayersConns or {}) do
+    pcall(function() c:Disconnect() end)
+end
+do
+    local PlayersSvc = game:GetService("Players")
+    local list = PlayersSvc:GetPlayers()
+    local function refresh()
+        list = PlayersSvc:GetPlayers()
+    end
+    _G.KAMUI_PlayersConns = {
+        PlayersSvc.PlayerAdded:Connect(refresh),
+        PlayersSvc.PlayerRemoving:Connect(function()
+            task.defer(refresh)
+        end)
+    }
+    CC.GetPlayers = function()
+        return list
+    end
+    local partCache = setmetatable({}, { __mode = "k" })
+    CC.PartsOf = function(char)
+        local c = partCache[char]
+        if c and c.root.Parent == char and c.hum.Parent == char then
+            return c
+        end
+        local root = char:FindFirstChild("HumanoidRootPart")
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if not (root and hum) then
+            partCache[char] = nil
+            return nil
+        end
+        c = { root = root, hum = hum }
+        partCache[char] = c
+        return c
+    end
+end
 end)()
 _G.KAMUI_BuildCombat = function(UI)
 local G = _G.KAMUI_CombatTab
@@ -12589,6 +12590,7 @@ local ignoreEnemy = makeSet({"DoingEmote", "CancelEmote", "CancelEmote2", "Being
 local ignoreLocal = makeSet({"Counter", "HunterCounter", "DoingEmote", "CancelEmote", "CancelEmote2", "BeingLaunched", "Ragdoll", "Freeze", "BarrageBind"})
 local ignoreM1 = makeSet({"Counter", "AbsoluteImmortal", "AtomicCounter", "HunterCounter", "UpFrames", "Ragdoll", "ForceField", "CanBringUp"})
 local dashAnimations = {"10480796021", "10480793962"}
+CC.DashTrackKind = CC.DashTrackKind or setmetatable({}, { __mode = "k" })
 local connections, watched = {}, {}
 local pending, lastCatch, lastPos, motionLatch = {}, {}, {}, {}
 local motionQuietSince = {} -- rearm after a sustained slowdown, not one replication frame
@@ -12887,11 +12889,12 @@ local rootVelocity = lastRootPos and Vector3.new(rootPosition.X - lastRootPos.X,
 or Vector3.zero
 local hasRootSample = lastRootPos ~= nil
 lastRootPos = rootPosition
-for _, other in ipairs(Players:GetPlayers()) do
+for _, other in ipairs(CC.GetPlayers()) do
 if other ~= player then
 local enemy = other.Character
-local target = enemy and enemy:FindFirstChild("HumanoidRootPart")
-local enemyHum = enemy and enemy:FindFirstChildOfClass("Humanoid")
+local enemyParts = enemy and CC.PartsOf(enemy)
+local target = enemyParts and enemyParts.root
+local enemyHum = enemyParts and enemyParts.hum
 if target and enemyHum and enemyHum.Health > 0 then
 local pos = target.Position
 local previous = lastPos[other]
@@ -12919,17 +12922,31 @@ if previous and hasRootSample and closingSpeed > 0 then
 local relativePosition = -toMe
 projectedDistance = (relativePosition + relativeVelocity * (CC.CatchPredictionMs / 1000)).Magnitude
 end
-local animator = enemyHum:FindFirstChildOfClass("Animator")
+local animator = enemyParts.animator
+if not animator or not animator.Parent then
+animator = enemyHum:FindFirstChildOfClass("Animator")
+enemyParts.animator = animator
+end
 local dashTrack
 if animator and d <= CC.Range then
 for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
-if track.Animation then
+-- the string search only runs once per track; the answer never changes for the same track
+local isDash = CC.DashTrackKind[track]
+if isDash == nil then
+isDash = false
+local anim = track.Animation
+if anim then
 for _, id in ipairs(dashAnimations) do
-if string.find(track.Animation.AnimationId, id, 1, true) and not seenDashTracks[track] then
-dashTrack = track
+if string.find(anim.AnimationId, id, 1, true) then
+isDash = true
 break
 end
 end
+end
+CC.DashTrackKind[track] = isDash
+end
+if isDash and not seenDashTracks[track] then
+dashTrack = track
 end
 if dashTrack then break end
 end
@@ -13031,6 +13048,8 @@ tagText.Font = Enum.Font.GothamBold
 tagText.TextSize = 13
 tagText.TextStrokeTransparency = 0.4
 tagText.Parent = tag
+ring.CFrame = CFrame.new(0, -2.9, 0) * CFrame.Angles(math.pi / 2, 0, 0)
+local shown, lastRoot, lastR, lastColor, lastFlatX, lastFlatZ = false, nil, nil, nil, nil, nil
 local conn
 conn = RunService.RenderStepped:Connect(function()
 if not isCurrent() then
@@ -13039,29 +13058,57 @@ ring:Destroy()
 tag:Destroy()
 return
 end
-local char = player.Character
-local root = char and char:FindFirstChild("HumanoidRootPart")
-if not isOn() or not root then
+-- off: check the switch first and only touch the ring once when it turns off
+if not isOn() then
+if shown then
 ring.Visible = false
 tag.Enabled = false
+shown = false
+end
+return
+end
+local char = player.Character
+local root = char and char:FindFirstChild("HumanoidRootPart")
+if not root then
+if shown then
+ring.Visible = false
+tag.Enabled = false
+shown = false
+end
 return
 end
 local r = getRange()
+local color = getColor()
+if root ~= lastRoot then
 ring.Adornee = root
+tag.Adornee = root
+lastRoot = root
+end
+if r ~= lastR then
 ring.Radius = r
 ring.InnerRadius = math.max(0, r - 0.3)
-ring.CFrame = CFrame.new(0, -2.9, 0) * CFrame.Angles(math.pi / 2, 0, 0)
-ring.Color3 = getColor()
+tagText.Text = string.format("%d studs%s", math.floor(r + 0.5), suffix)
+lastR, lastFlatX = r, nil
+end
+if color ~= lastColor then
+ring.Color3 = color
+tagText.TextColor3 = color
+lastColor = color
+end
+if not shown then
 ring.Visible = true
+tag.Enabled = true
+shown = true
+end
+-- the label sits in front of the camera, so it only moves when the camera turns
 local cam = workspace.CurrentCamera
 local look = cam and cam.CFrame.LookVector or Vector3.new(0, 0, -1)
 local flat = Vector3.new(look.X, 0, look.Z)
 flat = flat.Magnitude > 0.01 and flat.Unit or Vector3.new(0, 0, -1)
-tag.Adornee = root
+if not lastFlatX or math.abs(flat.X - lastFlatX) > 0.002 or math.abs(flat.Z - lastFlatZ) > 0.002 then
 tag.StudsOffsetWorldSpace = flat * r + Vector3.new(0, -2.4, 0)
-tag.Enabled = true
-tagText.Text = string.format("%d studs%s", math.floor(r + 0.5), suffix)
-tagText.TextColor3 = getColor()
+lastFlatX, lastFlatZ = flat.X, flat.Z
+end
 end)
 end
 makeFOV("FOV", function()
@@ -13337,11 +13384,18 @@ end
 end
 -- Record the animation at start, even if it starts outside block range or
 -- stops before the character reaches us. The diagnostic verified this ID.
+local frontTrackKind = setmetatable({}, { __mode = "k" })
 local function recordFrontDash(other, track)
 if closed or not isCurrent() or frontDashSeen[track] then return end
+-- this runs for every playing track of every player 33 times a second: remember the answer per track
+local isFront = frontTrackKind[track]
+if isFront == nil then
 local animation = track.Animation
 local id = animation and tostring(animation.AnimationId):match("(%d+)$")
-if id ~= FRONT_DASH_ID then return end
+isFront = id == FRONT_DASH_ID
+frontTrackKind[track] = isFront
+end
+if not isFront then return end
 if not CC.Block then return end
 frontDashSeen[track] = true
 track.Stopped:Once(function() frontDashSeen[track] = nil end)
@@ -13455,14 +13509,19 @@ end
 end
 if not root or not hum or hum.Health <= 0 or not frontLocalClear then return end
 local now = os.clock()
-for _, other in ipairs(Players:GetPlayers()) do
+for _, other in ipairs(CC.GetPlayers()) do
 if other ~= player then
 local enemy = other.Character
-local target = enemy and enemy:FindFirstChild("HumanoidRootPart")
-local enemyHum = enemy and enemy:FindFirstChildOfClass("Humanoid")
+local enemyParts = enemy and CC.PartsOf(enemy)
+local target = enemyParts and enemyParts.root
+local enemyHum = enemyParts and enemyParts.hum
 if target and enemyHum and enemyHum.Health > 0 then
 checkIncomingMotion(now, root, other, target)
-local animator = enemyHum:FindFirstChildOfClass("Animator")
+local animator = enemyParts.animator
+if not animator or not animator.Parent then
+animator = enemyHum:FindFirstChildOfClass("Animator")
+enemyParts.animator = animator
+end
 if animator then
 for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
 recordFrontDash(other, track)
@@ -13540,24 +13599,42 @@ local AIM_RANGE = 120
         end
         return true
     end
-    local wasMouseLocked = UIS.MouseBehavior == Enum.MouseBehavior.LockCenter
+    local wasMouseLocked = nil -- set while the aimbot is on, so a stale value can never turn it off
     local wasMobileShiftLocked = nil
+    local nextAcquire = 0
+    local shiftButton, shiftImage, shiftState, nextShiftLookup = nil, nil, nil, 0
     local function mobileShiftLockState()
-        local pg = player:FindFirstChildOfClass("PlayerGui")
-        local touch = pg and pg:FindFirstChild("TouchGui")
-        local controls = touch and touch:FindFirstChild("TouchControlFrame")
-        local jump = controls and controls:FindFirstChild("JumpButton")
-        local button = jump and jump:FindFirstChild("ShiftLockButton")
-        if not button or not button:IsA("ImageButton") then
-            return nil
+        -- the button is found once and reused; the image text is only parsed when it changes
+        if not (shiftButton and shiftButton.Parent) then
+            local nowL = os.clock()
+            if nowL < nextShiftLookup then
+                return nil
+            end
+            local pg = player:FindFirstChildOfClass("PlayerGui")
+            local touch = pg and pg:FindFirstChild("TouchGui")
+            local controls = touch and touch:FindFirstChild("TouchControlFrame")
+            local jump = controls and controls:FindFirstChild("JumpButton")
+            local button = jump and jump:FindFirstChild("ShiftLockButton")
+            if not button or not button:IsA("ImageButton") then
+                shiftButton = nil
+                nextShiftLookup = nowL + 1 -- no touch controls (PC): do not search every frame
+                return nil
+            end
+            shiftButton, shiftImage = button, nil
         end
-        local imageId = button.Image:match("%d+")
-        if imageId == "79664771265271" then
-            return true
-        elseif imageId == "79605996519245" then
-            return false
+        local image = shiftButton.Image
+        if image ~= shiftImage then
+            shiftImage = image
+            local imageId = image:match("%d+")
+            if imageId == "79664771265271" then
+                shiftState = true
+            elseif imageId == "79605996519245" then
+                shiftState = false
+            else
+                shiftState = nil
+            end
         end
-        return nil
+        return shiftState
     end
     pcall(function()
         RunService:UnbindFromRenderStep("KAMUI_Aimbot")
@@ -13572,8 +13649,13 @@ local AIM_RANGE = 120
             end
             return
         end
+        if not CC.Aimbot then
+            -- nothing to watch while the aimbot is off
+            wasMouseLocked, wasMobileShiftLocked = nil, nil
+            return
+        end
         local mouseLocked = UIS.MouseBehavior == Enum.MouseBehavior.LockCenter
-        if CC.ShiftlockDetect and wasMouseLocked and not mouseLocked and CC.Aimbot then
+        if CC.ShiftlockDetect and wasMouseLocked == true and not mouseLocked and CC.Aimbot then
             setAimbot(false)
         end
         wasMouseLocked = mouseLocked
@@ -13605,6 +13687,12 @@ local AIM_RANGE = 120
             aimTarget = nil
         end
         if not best then
+            -- looking for a target 30 times a second is plenty; once locked on it follows every frame
+            local nowA = os.clock()
+            if nowA < nextAcquire then
+                return
+            end
+            nextAcquire = nowA + 0.033
             local cam0 = workspace.CurrentCamera
             if not cam0 then
                 return
@@ -13612,11 +13700,12 @@ local AIM_RANGE = 120
             local center = cam0.ViewportSize / 2
             local bestDist = math.huge
             local bestPlr = nil
-            for _, plr in ipairs(Players:GetPlayers()) do
+            for _, plr in ipairs(CC.GetPlayers()) do
                 if plr ~= player then
                     local oc = plr.Character
-                    local oroot = oc and oc:FindFirstChild("HumanoidRootPart")
-                    local ohum = oc and oc:FindFirstChildOfClass("Humanoid")
+                    local oparts = oc and CC.PartsOf(oc)
+                    local oroot = oparts and oparts.root
+                    local ohum = oparts and oparts.hum
                     if oroot and ohum and ohum.Health > 0
                         and (oroot.Position - root.Position).Magnitude <= AIM_RANGE then
                         local sp, onScreen = cam0:WorldToViewportPoint(oroot.Position)
@@ -15540,22 +15629,17 @@ end
 _G.KAMUI_ContentInit = function()
     local ok, UI = pcall(_G.KAMUI_UIKit)
     if not ok then
-        if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Content kit error: " .. tostring(UI)) end
         warn("[KAMUI] content kit failed:", UI)
         return
     end
     for _, name in ipairs({ "Home", "Settings", "Profiles", "Skills", "Others", "GUI", "Combat", "Movement" }) do
-        if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Building tab: " .. name) end
         local ok2, err = pcall(_G["KAMUI_Build" .. name], UI)
         if not ok2 then
-            if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark(name .. " tab error: " .. tostring(err)) end
             warn("[dw] " .. name .. " tab redesign failed:", err)
         end
     end
 end
-if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Initializing tab content") end
 _G.KAMUI_ContentInit()
-if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Tab content finished; starting themes") end
 
 -- Theme manager adapted from the user's bundle; Default and Custom are available.
 do
@@ -16054,6 +16138,7 @@ return function()
         if signature ~= "GIF87a" and signature ~= "GIF89a" then error("Invalid GIF header") end
         local width, height = u16(), u16()
         if width < 1 or height < 1 or width > 1024 or height > 1024 then error("GIF dimensions must be at most 1024x1024") end
+        if width * height > 640 * 640 then error("GIF is larger than 640x640; resize it first (the window is only 540x330)") end
         local packed, backgroundIndex = u8(), u8(); u8() -- flags, background index, pixel aspect
         local function palette(count)
             local colors = {}
@@ -16888,7 +16973,6 @@ end
                 getCurrentTab = function() return currentTab end })()
         end)
         if not ok then
-            if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Themes error: " .. tostring(err)) end
             warn("[KAMUI themes] Could not initialize; original GUI restored:", err)
             if type(_G.KAMUI_ThemeDisconnect) == "function" then pcall(_G.KAMUI_ThemeDisconnect) end
             local header = G.Subtabs
@@ -16904,46 +16988,10 @@ end
     end
 end
 
-if type(_G.KAMUI_DiagMark) == "function" then _G.KAMUI_DiagMark("Startup code finished; scheduling module prefetch") end
-if type(_G.KAMUI_DiagMark) == "function" then
-    local okDiag, diagState = pcall(function()
-        return "GUI enabled=" .. tostring(ScreenGui.Enabled) .. ", window visible=" .. tostring(MainFrame.Visible) .. ", parent=" .. tostring(ScreenGui.Parent and ScreenGui.Parent.Name or "none")
-    end)
-    if okDiag then _G.KAMUI_DiagMark(diagState) end
-end
 task.delay(3, function()
     for name in pairs(_G.KAMUI_Modules) do
         task.spawn(function()
             pcall(_G.KAMUI_FetchModule, name)
         end)
-    end
-end)
-
-]=========================]
-task.spawn(function()
-    -- Let Roblox draw the diagnostic panel before the compile starts.
-    task.wait(0.15)
-    record("Compiling script (" .. tostring(#source) .. " bytes)...")
-    if type(loadstring) ~= "function" then
-        record("ERROR: loadstring is unavailable in this executor.")
-        return
-    end
-    local ok, fn, compileErr = pcall(loadstring, source)
-    source = nil
-    if not ok then record("COMPILE ERROR: " .. tostring(fn)); return end
-    if type(fn) ~= "function" then record("COMPILE ERROR: " .. tostring(compileErr)); return end
-    record("Compile passed. Starting script...")
-    task.wait()
-    local ran, err = xpcall(fn, function(e)
-        if type(debug) == "table" and type(debug.traceback) == "function" then
-            local traceOk, trace = pcall(debug.traceback, tostring(e), 2)
-            if traceOk then return trace end
-        end
-        return tostring(e)
-    end)
-    if not ran then
-        record("STARTUP ERROR: " .. tostring(err))
-    else
-        record("Main startup returned. If GUI is missing, send this report.")
     end
 end)
